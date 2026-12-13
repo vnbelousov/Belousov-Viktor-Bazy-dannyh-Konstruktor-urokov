@@ -1,0 +1,43 @@
+Sort  (cost=4030.10..4031.21 rows=445 width=92) (actual time=10.385..10.413 rows=350 loops=1)
+  Sort Key: a.due_at, a.assignment_id
+  Sort Method: quicksort  Memory: 58kB
+  Buffers: shared hit=1, local hit=1746
+  ->  GroupAggregate  (cost=3998.28..4010.52 rows=445 width=92) (actual time=9.673..10.128 rows=350 loops=1)
+        Group Key: a.assignment_id, s.full_name, l.title
+        Buffers: shared hit=1, local hit=1746
+        ->  Sort  (cost=3998.28..3999.40 rows=445 width=56) (actual time=9.662..9.707 rows=490 loops=1)
+              Sort Key: a.assignment_id, s.full_name, l.title
+              Sort Method: quicksort  Memory: 63kB
+              Buffers: shared hit=1, local hit=1746
+              ->  Nested Loop Left Join  (cost=663.80..3978.71 rows=445 width=56) (actual time=0.491..9.286 rows=490 loops=1)
+                    Buffers: shared hit=1, local hit=1746
+                    ->  Hash Join  (cost=663.38..1331.05 rows=400 width=44) (actual time=0.461..7.110 rows=350 loops=1)
+                          Hash Cond: (a.lesson_id = l.lesson_id)
+                          Buffers: shared hit=1, local hit=276
+                          ->  Hash Join  (cost=662.29..1327.79 rows=400 width=34) (actual time=0.400..6.884 rows=350 loops=1)
+                                Hash Cond: (s.student_id = a.student_id)
+                                Buffers: local hit=276
+                                ->  Seq Scan on students s  (cost=0.00..474.00 rows=25000 width=22) (actual time=0.013..2.797 rows=25000 loops=1)
+                                      Buffers: local hit=224
+                                ->  Hash  (cost=657.27..657.27 rows=402 width=20) (actual time=0.376..0.377 rows=350 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 28kB
+                                      Buffers: local hit=52
+                                      ->  Bitmap Heap Scan on assignments a  (cost=8.41..657.27 rows=402 width=20) (actual time=0.046..0.284 rows=350 loops=1)
+                                            Recheck Cond: ((due_at >= '2026-10-12 00:00:00'::timestamp without time zone) AND (due_at < '2026-10-19 00:00:00'::timestamp without time zone))
+                                            Heap Blocks: exact=50
+                                            Buffers: local hit=52
+                                            ->  Bitmap Index Scan on test_due_at  (cost=0.00..8.31 rows=402 width=0) (actual time=0.028..0.028 rows=350 loops=1)
+                                                  Index Cond: ((due_at >= '2026-10-12 00:00:00'::timestamp without time zone) AND (due_at < '2026-10-19 00:00:00'::timestamp without time zone))
+                                                  Buffers: local hit=2
+                          ->  Hash  (cost=1.04..1.04 rows=4 width=18) (actual time=0.051..0.051 rows=4 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on lessons l  (cost=0.00..1.04 rows=4 width=18) (actual time=0.043..0.044 rows=4 loops=1)
+                                      Buffers: shared hit=1
+                    ->  Index Scan using attempts_assignment_id_submitted_at_key on attempts t  (cost=0.42..6.61 rows=1 width=16) (actual time=0.005..0.005 rows=1 loops=350)
+                          Index Cond: ((assignment_id = a.assignment_id) AND (submitted_at IS NOT NULL) AND (submitted_at < '2026-10-19 00:00:00'::timestamp without time zone))
+                          Buffers: local hit=1470
+Planning:
+  Buffers: shared hit=7, local hit=29
+Planning Time: 0.853 ms
+Execution Time: 10.533 ms

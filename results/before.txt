@@ -1,0 +1,40 @@
+Sort  (cost=5554.56..5555.64 rows=434 width=92) (actual time=24.222..24.242 rows=350 loops=1)
+  Sort Key: a.due_at, a.assignment_id
+  Sort Method: quicksort  Memory: 58kB
+  Buffers: shared hit=1, local hit=1474 read=956 written=25
+  ->  GroupAggregate  (cost=5523.61..5535.54 rows=434 width=92) (actual time=23.700..24.035 rows=350 loops=1)
+        Group Key: a.assignment_id, s.full_name, l.title
+        Buffers: shared hit=1, local hit=1474 read=956 written=25
+        ->  Sort  (cost=5523.61..5524.69 rows=434 width=56) (actual time=23.692..23.724 rows=490 loops=1)
+              Sort Key: a.assignment_id, s.full_name, l.title
+              Sort Method: quicksort  Memory: 63kB
+              Buffers: shared hit=1, local hit=1474 read=956 written=25
+              ->  Nested Loop Left Join  (cost=2242.41..5504.60 rows=434 width=56) (actual time=17.382..23.467 rows=490 loops=1)
+                    Buffers: shared hit=1, local hit=1474 read=956 written=25
+                    ->  Hash Join  (cost=2241.99..2909.50 rows=390 width=44) (actual time=17.351..22.472 rows=350 loops=1)
+                          Hash Cond: (a.lesson_id = l.lesson_id)
+                          Buffers: shared hit=1, local hit=5 read=955 written=25
+                          ->  Hash Join  (cost=2240.90..2906.30 rows=390 width=34) (actual time=17.306..22.325 rows=350 loops=1)
+                                Hash Cond: (s.student_id = a.student_id)
+                                Buffers: local hit=5 read=955 written=25
+                                ->  Seq Scan on students s  (cost=0.00..474.00 rows=25000 width=22) (actual time=0.015..2.613 rows=25000 loops=1)
+                                      Buffers: local hit=3 read=221 written=4
+                                ->  Hash  (cost=2236.00..2236.00 rows=392 width=20) (actual time=17.278..17.278 rows=350 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 28kB
+                                      Buffers: local hit=2 read=734 written=21
+                                      ->  Seq Scan on assignments a  (cost=0.00..2236.00 rows=392 width=20) (actual time=0.015..17.092 rows=350 loops=1)
+                                            Filter: ((due_at >= '2026-10-12 00:00:00'::timestamp without time zone) AND (due_at < '2026-10-19 00:00:00'::timestamp without time zone))
+                                            Rows Removed by Filter: 99650
+                                            Buffers: local hit=2 read=734 written=21
+                          ->  Hash  (cost=1.04..1.04 rows=4 width=18) (actual time=0.037..0.037 rows=4 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on lessons l  (cost=0.00..1.04 rows=4 width=18) (actual time=0.026..0.028 rows=4 loops=1)
+                                      Buffers: shared hit=1
+                    ->  Index Scan using attempts_assignment_id_submitted_at_key on attempts t  (cost=0.42..6.64 rows=1 width=16) (actual time=0.002..0.002 rows=1 loops=350)
+                          Index Cond: ((assignment_id = a.assignment_id) AND (submitted_at IS NOT NULL) AND (submitted_at < '2026-10-19 00:00:00'::timestamp without time zone))
+                          Buffers: local hit=1469 read=1
+Planning:
+  Buffers: shared hit=7, local hit=16 read=7
+Planning Time: 1.310 ms
+Execution Time: 24.354 ms

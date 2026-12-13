@@ -1,0 +1,55 @@
+{
+  "title": "A morning with Ben",
+  "blocks": [
+    {
+      "body": "Посмотри на часы и прослушай запись. Выбери ответы и впиши по одному слову в каждый пропуск.",
+      "kind": "text",
+      "block_id": 1
+    },
+    {
+      "body": "Ben gets up at this time.",
+      "kind": "image",
+      "block_id": 2,
+      "media_url": "media/clock.svg"
+    },
+    {
+      "body": "What time does Ben get up?",
+      "kind": "choice",
+      "options": [
+        "At half past six.",
+        "At half past seven.",
+        "At seven."
+      ],
+      "block_id": 3
+    },
+    {
+      "body": "Ben ___ (have) breakfast at eight.",
+      "kind": "gap",
+      "block_id": 4
+    },
+    {
+      "body": "Послушай, как Бен добирается до работы.",
+      "kind": "audio",
+      "block_id": 5,
+      "media_url": "media/ben.wav"
+    },
+    {
+      "body": "How does Ben get to the station?",
+      "kind": "choice",
+      "options": [
+        "On foot",
+        "By bus",
+        "By bike"
+      ],
+      "block_id": 6
+    },
+    {
+      "body": "What does Ben do on the train? He ___.",
+      "kind": "gap",
+      "block_id": 7
+    }
+  ],
+  "course": "Английский A1",
+  "module": "Мой день",
+  "lesson_id": 1
+}

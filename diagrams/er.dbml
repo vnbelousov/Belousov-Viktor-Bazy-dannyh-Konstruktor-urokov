@@ -1,0 +1,114 @@
+Project lessons {
+  database_type: 'PostgreSQL'
+}
+
+Table school.teachers {
+  teacher_id int [pk, increment, not null]
+  full_name text [not null]
+  email text [not null, unique]
+}
+
+Table school.students {
+  student_id int [pk, increment, not null]
+  full_name text [not null]
+  email text [not null, unique]
+}
+
+Table school.courses {
+  course_id int [pk, increment, not null]
+  teacher_id int [not null]
+  title text [not null]
+
+  indexes {
+    (teacher_id, title) [unique]
+  }
+}
+
+Table school.modules {
+  module_id int [pk, increment, not null]
+  course_id int [not null]
+  position smallint [not null]
+  title text [not null]
+
+  indexes {
+    (course_id, position) [unique]
+  }
+}
+
+Table school.lessons {
+  lesson_id int [pk, increment, not null]
+  module_id int [not null]
+  position smallint [not null]
+  title text [not null]
+
+  indexes {
+    (module_id, position) [unique]
+  }
+}
+
+Table school.blocks {
+  block_id int [pk, increment, not null]
+  lesson_id int [not null]
+  position smallint [not null]
+  kind text [not null]
+  body text [not null]
+  media_url text [null]
+
+  indexes {
+    (lesson_id, position) [unique]
+  }
+}
+
+Table school.variants {
+  block_id int [not null]
+  variant_no smallint [not null]
+  label text [not null]
+  is_correct boolean [not null]
+
+  indexes {
+    (block_id, variant_no) [pk]
+  }
+}
+
+Table school.assignments {
+  assignment_id int [pk, increment, not null]
+  student_id int [not null]
+  lesson_id int [not null]
+  assigned_at timestamp [not null]
+  due_at timestamp [not null]
+
+  indexes {
+    (student_id, lesson_id) [unique]
+  }
+}
+
+Table school.attempts {
+  attempt_id int [pk, increment, not null]
+  assignment_id int [not null]
+  submitted_at timestamp [null]
+
+  indexes {
+    (assignment_id, submitted_at) [unique]
+  }
+}
+
+Table school.answers {
+  attempt_id int [not null]
+  block_id int [not null]
+  response text [not null]
+
+  indexes {
+    (attempt_id, block_id) [pk]
+  }
+}
+
+Ref: school.courses.teacher_id > school.teachers.teacher_id
+Ref: school.modules.course_id > school.courses.course_id
+Ref: school.lessons.module_id > school.modules.module_id
+Ref: school.blocks.lesson_id > school.lessons.lesson_id
+Ref: school.variants.block_id > school.blocks.block_id
+Ref: school.assignments.student_id > school.students.student_id
+Ref: school.assignments.lesson_id > school.lessons.lesson_id
+Ref: school.attempts.assignment_id > school.assignments.assignment_id
+Ref: school.answers.attempt_id > school.attempts.attempt_id
+Ref: school.answers.block_id > school.blocks.block_id

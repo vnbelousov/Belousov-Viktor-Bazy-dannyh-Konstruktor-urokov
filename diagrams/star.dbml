@@ -1,0 +1,55 @@
+Project results {
+  database_type: 'PostgreSQL'
+}
+
+Table mart.dim_date {
+  date_key date [pk, not null]
+  year_no int [not null]
+  month_no int [not null]
+  day_no int [not null]
+}
+
+Table mart.dim_student {
+  student_id int [pk, not null]
+  full_name text [not null]
+}
+
+Table mart.dim_teacher {
+  teacher_id int [pk, not null]
+  full_name text [not null]
+}
+
+Table mart.dim_lesson {
+  lesson_id int [pk, not null]
+  lesson_title text [not null]
+  module_title text [not null]
+  course_title text [not null]
+}
+
+Table mart.dim_exercise {
+  block_id int [pk, not null]
+  kind text [not null]
+  body text [not null]
+}
+
+Table mart.fact_answer {
+  attempt_id int [not null]
+  block_id int [not null]
+  assignment_id int [not null]
+  date_key date [not null]
+  student_id int [not null]
+  teacher_id int [not null]
+  lesson_id int [not null]
+  answered smallint [not null]
+  correct smallint [not null]
+
+  indexes {
+    (attempt_id, block_id) [pk]
+  }
+}
+
+Ref: mart.fact_answer.block_id > mart.dim_exercise.block_id
+Ref: mart.fact_answer.date_key > mart.dim_date.date_key
+Ref: mart.fact_answer.student_id > mart.dim_student.student_id
+Ref: mart.fact_answer.teacher_id > mart.dim_teacher.teacher_id
+Ref: mart.fact_answer.lesson_id > mart.dim_lesson.lesson_id
